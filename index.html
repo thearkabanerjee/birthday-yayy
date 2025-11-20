@@ -1,0 +1,191 @@
+<!--
+Single-file birthday website for Riddhi.
+Open this file in a browser to preview. 
+Edit the NAME and MESSAGE variables in the <script> to personalize.
+
+Features:
+- Responsive single-page layout
+- Animated confetti
+- Heart + typewriter message
+- "Open surprise" button that reveals a longer heartfelt message
+- Simple CSS animations
+--> 
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday, Riddhi</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#ff6b81;--muted:#9aa4b2}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial}
+    body{display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#071124 0%,#00121a 100%);color:#e8f0ff}
+    .wrap{width:min(950px,94%);padding:36px;border-radius:18px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));backdrop-filter: blur(6px);box-shadow:0 10px 30px rgba(2,6,23,0.6);position:relative;overflow:hidden}
+    header{display:flex;gap:18px;align-items:center}
+    .avatar{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#ff9aa2,#ff6b81);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:36px;color:white;flex:0 0 96px}
+    h1{margin:0;font-size:28px}
+    p.lead{margin:6px 0 0;color:var(--muted)}
+    main{display:grid;grid-template-columns:1fr 360px;gap:24px;margin-top:28px}
+    .card{padding:20px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px}
+    .message{font-size:18px;line-height:1.5}
+    .heart{display:flex;align-items:center;gap:12px;margin-top:18px}
+    .big-heart{width:120px;height:120px;border-radius:999px;display:grid;place-items:center;background:radial-gradient(circle at 30% 30%, #fff5f7 0%, #ff9aa2 18%, #ff6b81 60%);box-shadow:0 8px 30px rgba(255,107,129,0.2);transform:scale(1);transition:transform .25s}
+    .big-heart svg{width:72px;height:72px;filter:drop-shadow(0 6px 18px rgba(255,107,129,0.15))}
+    button.cta{padding:10px 14px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--accent),#ff9e7a);color:white;font-weight:600;cursor:pointer}
+    .surprise{margin-top:16px;display:none;padding:14px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));}
+    aside{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.008));padding:18px;border-radius:12px;display:flex;flex-direction:column;gap:12px}
+    .small{font-size:13px;color:var(--muted)}
+    .typewriter{font-family:Georgia,serif;font-size:20px;color:#fff;margin-top:10px;min-height:68px}
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+    /* confetti canvas sits on top */
+    canvas#confetti{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+    @media (max-width:880px){main{grid-template-columns:1fr}aside{order:2} .avatar{width:80px;height:80px;font-size:28px} .big-heart{width:96px;height:96px} }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <canvas id="confetti"></canvas>
+    <header>
+      <div class="avatar" id="avatar">S</div>
+      <div>
+        <h1 id="title">Happy Birthday, Riddhi</h1>
+        <p class="lead">A small surprise made with love. Click to open your message.</p>
+      </div>
+    </header>
+
+    <main>
+      <section class="card" id="mainCard">
+        <div class="message">
+          <div class="typewriter" id="typewriter"></div>
+          <div class="heart">
+            <div class="big-heart" id="heart">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 21s-7.2-4.35-9.2-7.1C0.92 11.4 3 7.5 6.4 6.1 8.4 5.3 10 6 12 7.6c2-1.6 3.6-2.3 5.6-1.5 3.4 1.4 5.5 5.3 3.6 7.8C19.2 16.65 12 21 12 21z" fill="#fff" opacity="0.05"/><path d="M12 21s-7.2-4.35-9.2-7.1C0.92 11.4 3 7.5 6.4 6.1 8.4 5.3 10 6 12 7.6c2-1.6 3.6-2.3 5.6-1.5 3.4 1.4 5.5 5.3 3.6 7.8C19.2 16.65 12 21 12 21z" fill="#ff6b81"/></svg>
+            </div>
+            <div>
+              <button class="cta" id="openBtn">Open the surprise</button>
+            </div>
+          </div>
+
+          <div class="surprise card" id="surprise">
+            <p id="longMsg" style="margin:0"></p>
+          </div>
+        </div>
+      </section>
+
+      <aside>
+        <div class="card">
+          <div class="small">From</div>
+          <div style="font-weight:700">Someone who loves you more than words</div>
+          <div class="small"> </div>
+          <div class="small">Honestly, you are a blessing I never thought I would have</div>
+        </div>
+        <div class="card">
+          <!-- <div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><div class="small">Make it personal</div><button class="cta" id="editBtn">Edit</button></div> -->
+          <div style="margin-top:10px" class="small"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>Made with love ❤️ — Happy Birthday</footer>
+  </div>
+
+  <script>
+    // Personalize these values
+    const NAME = 'Riddhi'
+    const SHORT = `Happy Birthday, ${NAME}. I love you to the end of the world and back.`
+    const LONG = `My dearest ${NAME}, every day with you is a gift I never expected. I'm sorry I couldn't get a present this time because of my exams, but nothing I could buy ever comes close to what you mean to me. I love you to the end of the world and back, and I promise I'll make it up to you the moment these exams are over. Thank you for your patience, your laughter, and the way you make my life better. Happy birthday, my forever.`
+
+    // small DOM setup
+    document.getElementById('avatar').textContent = NAME.charAt(0).toUpperCase()
+    document.getElementById('title').textContent = `Happy Birthday, ${NAME}`
+
+    // typewriter effect
+    const typeEl = document.getElementById('typewriter')
+    let i=0
+    function typeText(txt, el, speed=36){
+      el.textContent = ''
+      i=0
+      const t = setInterval(()=>{
+        el.textContent += txt.charAt(i)
+        i++
+        if(i>=txt.length) clearInterval(t)
+      }, speed)
+    }
+    typeText(SHORT, typeEl, 36)
+
+    // surprise reveal
+    const surprise = document.getElementById('surprise')
+    const longMsg = document.getElementById('longMsg')
+    document.getElementById('openBtn').addEventListener('click', ()=>{
+      surprise.style.display = 'block'
+      longMsg.textContent = LONG
+      popConfetti(120)
+      pulseHeart()
+    })
+
+    // document.getElementById('editBtn').addEventListener('click', ()=>{
+    //   alert('Open this HTML file in a code editor and edit the NAME, SHORT and LONG variables in the script at the bottom to personalize.')
+    // })
+
+    // little heart pulse when open
+    function pulseHeart(){
+      const h = document.getElementById('heart')
+      h.style.transform = 'scale(1.08)'
+      setTimeout(()=>h.style.transform='scale(1)',400)
+      setTimeout(()=>h.style.transform='scale(1.12)',800)
+      setTimeout(()=>h.style.transform='scale(1)',1200)
+    }
+
+    // Confetti (lightweight canvas particles)
+    const canvas = document.getElementById('confetti')
+    const ctx = canvas.getContext('2d')
+    function resize(){
+      canvas.width = wrap.clientWidth
+      canvas.height = wrap.clientHeight
+    }
+    const wrap = document.getElementById('wrap')
+    window.addEventListener('resize', resize)
+    resize()
+
+    function rand(min,max){return Math.random()*(max-min)+min}
+    function popConfetti(count=80){
+      const pieces = []
+      for(let i=0;i<count;i++){
+        pieces.push({
+          x: rand(0,canvas.width),
+          y: rand(-canvas.height,0),
+          size: rand(6,12),
+          vx: rand(-1.6,1.6),
+          vy: rand(1,4),
+          rot: rand(0,Math.PI*2),
+          vr: rand(-0.12,0.12),
+          color: ['#ffd6e0','#ff9aa2','#ff6b81','#ffe7b6','#b8ffcf'][Math.floor(rand(0,5))]
+        })
+      }
+      let raf
+      function draw(){
+        ctx.clearRect(0,0,canvas.width,canvas.height)
+        for(const p of pieces){
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.vy += 0.03
+          ctx.save()
+          ctx.translate(p.x,p.y)
+          ctx.rotate(p.rot)
+          ctx.fillStyle = p.color
+          ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6)
+          ctx.restore()
+        }
+        // remove pieces that fall beyond
+        for(let i=pieces.length-1;i>=0;i--) if(pieces[i].y>canvas.height+30) pieces.splice(i,1)
+        if(pieces.length>0) raf = requestAnimationFrame(draw)
+        else cancelAnimationFrame(raf)
+      }
+      draw()
+    }
+
+    // small accessibility: open surprise on Enter when focused
+    document.getElementById('openBtn').addEventListener('keydown', (e)=>{ if(e.key==='Enter') e.target.click() })
+
+  </script>
+</body>
+</html>
